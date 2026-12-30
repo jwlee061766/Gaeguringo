@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>개구링고 (Gaeguringo) — 시사·경제 퀴즈</title>
+<style>
+  :root {
+    --bg: #f6f8f3;
+    --card: #ffffff;
+    --ink: #223026;
+    --muted: #647469;
+    --primary: #5b8248;
+    --primary-dark: #436433;
+    --primary-soft: #e9f2e4;
+    --accent: #e89f24;
+    --danger: #d9534f;
+    --danger-soft: #fdecec;
+    --border: #dce4d6;
+    --radius: 18px;
+    --shadow: 0 4px 14px rgba(34, 48, 38, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 84px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--primary-dark);
+    cursor: pointer;
+  }
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  .error-banner {
+    display: none;
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(135deg, #eef5e9 0%, #ffffff 100%);
+  }
+  .hero-text h1 { margin: 0 0 4px; font-size: 20px; }
+  .hero-text p { margin: 0; font-size: 13px; color: var(--muted); }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    margin-bottom: 6px;
+  }
+  .badge.warn { background: #fff4df; color: #9c6700; }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--primary-dark);
+  }
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid #f4c2c0;
+  }
+  .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+  .btn-block { width: 100%; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .between { justify-content: space-between; }
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .unit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .unit-card:active { transform: scale(0.99); }
+  .unit-title { font-weight: 800; font-size: 15px; margin: 4px 0; }
+  .unit-meta { font-size: 12px; color: var(--muted); }
+  .progress-wrap {
+    height: 10px;
+    background: #e3eadc;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .quiz-q { font-size: 18px; font-weight: 800; margin: 12px 0 16px; line-height: 1.45; }
+  .option {
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .option.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .option.correct { border-color: #2f855a; background: #e6f6ee; color: #1c573a; }
+  .option.wrong { border-color: var(--danger); background: var(--danger-soft); color: #8c2421; }
+  .ox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .ox-btn {
+    padding: 24px 12px;
+    font-size: 28px;
+    font-weight: 900;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+  }
+  .ox-btn.correct { border-color: #2f855a; background: #e6f6ee; color: #1c573a; }
+  .ox-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: #8c2421; }
+  .feedback {
+    margin-top: 14px;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 14px;
+  }
+  .feedback.ok { background: #e6f6ee; border: 1px solid #9bd1b5; }
+  .feedback.no { background: var(--danger-soft); border: 1px solid #f0b6b4; }
+  .news-box {
+    margin-top: 10px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .news-box a { color: var(--primary-dark); font-weight: 700; text-decoration: none; }
+  .flashcard {
+    perspective: 1000px;
+    cursor: pointer;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 20px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+  .flashcard .term { font-size: 24px; font-weight: 900; color: var(--primary-dark); }
+  .flashcard .def { font-size: 16px; color: var(--ink); line-height: 1.6; }
+  .nav-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 4px env(safe-area-inset-bottom, 6px);
+    z-index: 40;
+  }
+  .nav-item {
+    background: none;
+    border: none;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .nav-item.active { color: var(--primary-dark); }
+  .nav-item span.ico { font-size: 20px; }
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  }
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+  <defs>
+    <filter id="crayon-rough" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand" data-action="go-tab" data-tab="home">
+    <span id="header-frog"></span>
+    <span>개구링고</span>
+  </div>
+  <div class="stats-bar">
+    <span class="pill" id="stat-streak" title="연속 학습">🔥 0</span>
+    <span class="pill" id="stat-xp" title="경험치">⭐ 0</span>
+    <span class="pill" id="stat-hearts" data-action="open-hearts">❤️ 5</span>
+    <button class="pill" data-action="open-news">📰</button>
+  </div>
+</header>
+
+<main>
+  <div id="error-banner" class="error-banner"></div>
+  <div id="app"></div>
+</main>
+
+<nav class="nav-bottom">
+  <button class="nav-item active" data-action="go-tab" data-tab="home"><span class="ico">🏠</span><span>학습</span></button>
+  <button class="nav-item" data-action="go-tab" data-tab="flash"><span class="ico">🗂️</span><span>카드</span></button>
+  <button class="nav-item" data-action="go-tab" data-tab="wrong"><span class="ico">📝</span><span>오답</span></button>
+  <button class="nav-item" data-action="go-tab" data-tab="rank"><span class="ico">🏆</span><span>랭킹</span></button>
+</nav>
+
+<div id="modal-news" class="modal-backdrop">
+  <div class="modal">
+    <div class="row between" style="margin-bottom:10px;">
+      <h2 style="margin:0;font-size:18px;">📰 뉴스 팩 관리</h2>
+      <button class="btn btn-secondary btn-sm" data-action="close-modals">닫기</button>
+    </div>
+    <p id="sync-status-text" style="font-size:12.5px;color:var(--muted);margin:0 0 10px;"></p>
+    <div class="row" style="margin-bottom:10px;">
+      <button class="btn btn-secondary btn-sm" data-action="sync-now">↻ 지금 동기화</button>
+      <button class="btn btn-secondary btn-sm" data-action="download-json">today_quiz.json 다운로드</button>
+      <button class="btn btn-secondary btn-sm" data-action="fill-sample">샘플 채우기</button>
+      <button class="btn btn-danger btn-sm" data-action="restore-default">기본 팩 복원</button>
+    </div>
+    <textarea id="news-json-input" placeholder="여기에 JSON 팩을 붙여넣으세요..."></textarea>
+    <div id="news-error" style="color:var(--danger);font-size:12px;margin:6px 0;"></div>
+    <button class="btn btn-primary btn-block" data-action="apply-news-json">이 기기에 바로 적용하기</button>
+  </div>
+</div>
+
+<div id="modal-hearts" class="modal-backdrop">
+  <div class="modal" style="text-align:center;">
+    <div id="hearts-frog"></div>
+    <h2 style="margin:8px 0 6px;">하트 충전</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">오답을 복습하거나 무료 충전을 눌러 계속 학습하세요.</p>
+    <div class="row" style="justify-content:center;">
+      <button class="btn btn-primary" data-action="refill-hearts">❤️ 5개 무료 충전</button>
+      <button class="btn btn-secondary" data-action="close-modals">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  window.onerror = function(msg) {
+    var b = document.getElementById("error-banner");
+    if (b) {
+      b.style.display = "block";
+      b.textContent = "오류가 발생했습니다: " + msg;
+    }
+  };
+
+  var memStore = {};
+  var storage = {
+    get: function(k, fallback) {
+      try {
+        var v = window.localStorage.getItem(k);
+        return v !== null ? JSON.parse(v) : fallback;
+      } catch (e) {
+        return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : fallback;
+      }
+    },
+    set: function(k, v) {
+      memStore[k] = v;
+      try {
+        window.localStorage.setItem(k, JSON.stringify(v));
+      } catch (e) {}
+    }
+  };
+
+  var KEYS = {
+    progress: "gaeguringo_progress_v1",
+    news: "gaeguringo_active_news_v1",
+    profile: "gaeguringo_profile_v1",
+    friends: "gaeguringo_friends_v1"
+  };
+
+  var DEFAULT_NEWS_PACK = {"date": "2026-12-30", "title": "2026-12-30 폐장일 모닝 시사·경제 팩", "questions": [{"unit": "국내 증시·시황", "type": "mcq", "q": "2026년 마지막 거래일인 12월 30일, 코스피는 전 거래일 대비 어떤 흐름으로 개장했나요?", "options": ["1%대 상승 출발 (5,300선 상회)", "보합권 출발 (5,230선 유지)", "1.49% 하락 출발 (5,160.62)", "3%대 급락 출발 (5,050선 하회)"], "answer": 2, "explanation": "올해 마지막 거래일인 12월 30일 코스피는 전장 대비 77.82포인트(1.49%) 내린 5,160.62로 하락 출발했어요. 같은 오전 9시 2분 기준 코스닥은 0.22% 내린 760.10을 기록했어요.", "news": {"title": "코스피, '마지막 거래일' 1%대 하락 출발…코스닥 보합", "source": "연합뉴스", "date": "2026-12-30", "summary": "올해 마지막 거래일인 30일 코스피가 1.49% 내린 5,160.62로 출발해 5,100대에서 약세를 보였고, 코스닥은 760.10(-0.22%)에서 보합권 등락을 이어갔습니다.", "url": "https://www.yna.co.kr/view/AKR20261230035700008"}}, {"unit": "국내 증시·시황", "type": "ox", "q": "2027년 새해 첫 거래일인 1월 4일 국내 주식시장 정규장은 평소와 동일하게 오전 9시에 개장한다.", "answer": false, "explanation": "새해 첫 거래일인 2027년 1월 4일에는 평소보다 한 시간 늦은 오전 10시에 개장해요.", "news": {"title": "美 기술주 약세 부담…코스피 폐장일 5200선 사수 관건", "source": "EBN", "date": "2026-12-30", "summary": "국내 증시는 12월 30일 거래를 끝으로 올해 장을 마무리하고, 새해 첫 거래일인 1월 4일에는 평소보다 1시간 늦은 오전 10시에 개장합니다. 전날 서울 외환시장 원·달러 환율 주간 종가는 1,330.3원이었습니다.", "url": "https://www.ebn.co.kr/news/articleView.html?idxno=1735409"}}, {"unit": "국내 증시·시황", "type": "ox", "q": "12월 29일 코스피는 5,238.44로 반등 마감했지만, 당일 외국인 순매도 1·2위 종목은 삼성전자와 SK하이닉스였다.", "answer": true, "explanation": "맞아요. 29일 코스피는 개인 매수세에 힘입어 1.93% 오른 5,238.44에 마감했지만, 외국인은 삼성전자와 SK하이닉스를 가장 많이 순매도했어요.", "news": {"title": "[KFT 모닝 브리프] 2026.12.30 — 오늘 꼭 알아야 할 국내외 경제뉴스", "source": "한국금융신문", "date": "2026-12-30", "summary": "29일 코스피는 외국인·기관 순매도에도 개인 매수로 5,200선을 되찾았으나 외국인 순매도 1·2위는 삼성전자·SK하이닉스였고, 한·미 장기국채 금리 상승도 부담 요인으로 꼽혔습니다.", "url": "https://m.fntimes.com/html/view.php?ud=202612300708463679141825007d_18"}}, {"unit": "해외 증시·금리", "type": "mcq", "q": "29일(현지시간) 뉴욕 3대 지수 동반 하락의 배경으로 거론된 미국 재무부 10년 만기 국채 수익률은 얼마 수준이었나요?", "options": ["3%대 후반 (3.85%)", "5% 돌파 (5.07%)", "4%대 초반 (4.12%)", "2%대 후반 (2.95%)"], "answer": 1, "explanation": "29일(현지시간) 미국 재무부 10년 만기 국채 수익률은 5.07%를 기록했어요. 높은 장기금리와 AI 투자주 경계가 겹치며 나스닥은 0.61% 내렸고 마이크론은 4.5% 급락했어요.", "news": {"title": "12월 30일 모닝브리프｜뉴욕 하락·코스피 마지막 장 점검", "source": "미디어원", "date": "2026-12-30", "summary": "29일(현지시간) 뉴욕 3대 지수가 동반 하락하며 나스닥은 0.61%, 마이크론은 4.5% 내렸고 미국 10년 만기 국채 수익률은 5.07%를 기록했습니다.", "url": "https://media1.or.kr/2026/12/mediaone-morning-brief-2026-12-30/"}}, {"unit": "국제경제·증시", "type": "mcq", "q": "29일(현지시간) 뉴욕증시 출발 무렵, S&P 미드캡400지수 편입 소식으로 13% 넘게 급등한 기업은 어디인가요?", "options": ["코인베이스", "마이크론", "엔비디아", "아이온큐"], "answer": 3, "explanation": "양자컴퓨팅 기업 아이온큐는 내년 1월 4일 거래 시작 전 S&P 미드캡400지수에 편입된다는 소식에 13.04% 급등했어요. 반면 코인베이스는 BTIG의 목표주가 하향 영향으로 소폭 하락했어요.", "news": {"title": "뉴욕증시 혼조 출발…美 10년물 금리 5% 넘고 반도체주 약세", "source": "조선비즈", "date": "2026-12-30", "summary": "시장이 12월 FOMC 의사록 공개를 대기하는 가운데 양자컴퓨팅 기업 아이온큐가 S&P 미드캡400지수 편입 호재로 13.04% 뛰었습니다.", "url": "https://biz.chosun.com/international/international_economy/2026/12/30/7HGPMYJ2YJFVFHCTK6JLS4VYYA/"}}, {"unit": "정책·금융", "type": "mcq", "q": "12월 29일 국회 본회의를 통과한 예금자보호법 개정안에서 운영 기한을 1년 연장한 항목은 무엇인가요?", "options": ["상호저축은행 구조조정 특별계정", "예금자 보호 한도 1억 원 임시 상향", "청년희망적금 이자소득 비과세", "퇴직연금 디폴트옵션 의무화"], "answer": 0, "explanation": "예금보험기금 내 '상호저축은행 구조조정 특별계정'은 2011년 저축은행 부실 사태 정리 지원을 위해 설치된 계정이에요. 올해 말 1조2천억~1조6천억 원 결손이 예상돼 운영 기한을 1년 연장했어요. 같은 날 공공기관 정원 3% 이상 청년고용 의무도 3년 연장됐어요.", "news": {"title": "국군 파견연장 동의안·청년고용 일몰법 처리…국힘 필버 돌입도", "source": "연합뉴스", "date": "2026-12-29", "summary": "29일 국회 본회의에서 청년고용촉진특별법(3년 연장)·예금자보호법(상호저축은행 구조조정 특별계정 1년 연장)·지방세특례제한법 등 일몰 법안 3건이 재석 의원 전원 찬성으로 통과됐습니다.", "url": "https://www.yna.co.kr/view/AKR20261229134800001"}}, {"unit": "외교·시사", "type": "ox", "q": "12월 29일 국회 본회의에서 가결된 연장 동의안에 따라 청해·아크·동명·한빛부대의 파견 기한은 각각 2년씩 연장된다.", "answer": false, "explanation": "2년이 아니라 내년(2027년) 12월 31일까지 각각 1년씩 연장됐어요. 청해부대 연장안은 재석 의원 234명 중 찬성 215표로 통과됐고, 아크부대(UAE)·동명부대(레바논)·한빛부대(남수단)도 함께 연장됐어요.", "news": {"title": "청해·아크·동명·한빛부대 파견연장 동의안, 국회 본회의 통과", "source": "조선일보", "date": "2026-12-29", "summary": "국회는 29일 본회의에서 청해·아크·동명·한빛부대 파견 기한을 내년 말까지 1년씩 연장하는 동의안을 가결했으며, 청해부대의 임무 구역 확대와 전력 추가안도 함께 통과됐습니다.", "url": "https://www.chosun.com/politics/politics_general/2026/12/29/EJFN2FY2NNCHZGVZKATPWHYYQA/"}}, {"unit": "해외 증시·일정", "type": "ox", "q": "2026년 증시 마지막 거래일은 한국과 일본이 12월 30일이고, 미국과 홍콩은 현지 기준 12월 31일이다.", "answer": true, "explanation": "맞아요. 한국·일본은 12월 30일(수), 미국·홍콩은 현지 기준 12월 31일(목)이 2026년 마지막 거래일이고, 네 시장 모두 2027년 1월 4일(월)에 새해 첫 거래를 시작해요.", "news": {"title": "국내외 주식 거래시간과 2026년 증시 폐장일·2027년 개장일", "source": "KB의 생각", "date": "2026-12-21", "summary": "2026년 마지막 거래일은 한국·일본이 12월 30일, 미국·홍콩이 현지 기준 12월 31일이며, 네 시장 모두 2027년 1월 4일에 새해 첫 거래를 엽니다.", "url": "https://kbthink.com/investment/101/stock-trading-hours.html"}}]};
+
+  var UNITS = [
+    {
+      id: "macro", title: "거시경제·금리", icon: "📈",
+      questions: [
+        { type:"ox", q:"한국은행이 기준금리를 올리면 일반적으로 시중 예금 금리와 대출 금리가 함께 오르는 경향이 있다.", answer:true, explanation:"기준금리는 시중 금리의 기준이 되므로 인상 시 예·대출 금리가 동반 상승합니다." },
+        { type:"mcq", q:"물가가 전반적으로 꾸준히 오르는 현상을 무엇이라고 하나요?", options:["디플레이션","인플레이션","스태그네이션","디커플링"], answer:1, explanation:"인플레이션은 재화·서비스의 전반적 가격 수준이 지속 상승하는 현상입니다." },
+        { type:"ox", q:"경기 침체와 물가 상승이 동시에 나타나는 현상을 디플레이션이라고 한다.", answer:false, explanation:"경기 침체와 물가 상승이 동시에 나타나는 현상은 스태그플레이션입니다." },
+        { type:"mcq", q:"중앙은행이 국채를 사들여 시중에 돈을 푸는 정책을 무엇이라 하나요?", options:["양적긴축(QT)","양적완화(QE)","금리인상","지급준비율 인상"], answer:1, explanation:"양적완화는 중앙은행이 자산을 매입해 유동성을 공급하는 정책입니다." },
+        { type:"ox", q:"일반적으로 금리가 오르면 기존에 낮은 금리로 발행된 채권의 가격은 하락한다.", answer:true, explanation:"금리와 채권 가격은 반비례 관계입니다." },
+        { type:"mcq", q:"GDP(국내총생산)에서 '국내'의 기준은 무엇인가요?", options:["국적","영토","화폐 단위","거주 기간"], answer:1, explanation:"GDP는 국적과 관계없이 한 나라 영토 안에서 생산된 최종 생산물의 가치입니다." }
+      ]
+    },
+    {
+      id: "stock", title: "주식·증권 기초", icon: "💹",
+      questions: [
+        { type:"mcq", q:"주가를 주당순이익(EPS)으로 나눈 대표적인 수익성 지표는?", options:["PBR","PER","ROE","BPS"], answer:1, explanation:"PER(주가수익비율) = 주가 ÷ EPS입니다." },
+        { type:"ox", q:"PER이 낮으면 무조건 저평가된 좋은 주식이다.", answer:false, explanation:"성장성 둔화나 일시적 이익 증가 때문일 수 있으므로 업종 비교와 이익 지속성을 함께 봐야 합니다." },
+        { type:"mcq", q:"기업이 벌어들인 이익 일부를 주주에게 나눠주는 것을 무엇이라 하나요?", options:["유상증자","배당","공매도","액면분할"], answer:1, explanation:"배당은 기업 이익을 주주에게 현금이나 주식으로 분배하는 것입니다." },
+        { type:"ox", q:"주식을 빌려서 판 뒤 주가가 내리면 사서 갚아 차익을 내는 기법은 공매도이다.", answer:true, explanation:"공매도는 하락장에서 차익을 노리는 거래 방식입니다." },
+        { type:"mcq", q:"시가총액을 구하는 올바른 공식은?", options:["주가 × 발행주식수","매출 × 순이익률","자산 - 부채","주가 ÷ 순자산"], answer:0, explanation:"시가총액은 현재 주가에 총 발행주식수를 곱해 계산합니다." },
+        { type:"ox", q:"ETF는 주식처럼 거래소에 상장되어 실시간으로 사고팔 수 있는 펀드이다.", answer:true, explanation:"ETF(상장지수펀드)는 분산투자 효과와 실시간 매매 편의성을 함께 가집니다." }
+      ]
+    },
+    {
+      id: "fx", title: "환율·국제금융", icon: "💱",
+      questions: [
+        { type:"ox", q:"원·달러 환율이 1,300원에서 1,400원으로 올랐다면 원화 가치가 하락(원화 약세)한 것이다.", answer:true, explanation:"1달러를 사는 데 더 많은 원화가 필요해졌으므로 원화 가치가 떨어진 것입니다." },
+        { type:"mcq", q:"원화 약세(환율 상승) 시 일반적으로 유리해지기 쉬운 쪽은?", options:["해외여행객","미국 유학생","수출 비중이 큰 기업","원자재 수입 기업"], answer:2, explanation:"달러로 받은 수출 대금을 원화로 바꿀 때 더 많은 원화를 얻게 됩니다." },
+        { type:"ox", q:"수출액이 수입액보다 크면 무역수지 적자라고 한다.", answer:false, explanation:"수출이 수입보다 크면 무역수지 흑자입니다." },
+        { type:"mcq", q:"미국의 중앙은행 역할을 하는 기관은?", options:["IMF","연방준비제도(Fed)","세계은행","OECD"], answer:1, explanation:"Fed(연준)가 미국의 기준금리와 통화정책을 결정합니다." },
+        { type:"ox", q:"미국 국채는 글로벌 금융시장에서 대표적인 안전자산으로 분류된다.", answer:true, explanation:"신용도가 높고 유동성이 풍부해 안전자산 선호 시 수요가 늘곤 합니다." },
+        { type:"mcq", q:"국제 거래에서 가장 널리 쓰이는 중심 통화를 무엇이라 하나요?", options:["기축통화","로컬통화","가상통화","보조화폐"], answer:0, explanation:"대표적인 기축통화는 미국 달러(USD)입니다." }
+      ]
+    },
+    {
+      id: "finance", title: "금융·재무 상식", icon: "🏦",
+      questions: [
+        { type:"mcq", q:"원금뿐 아니라 이자에도 이자가 붙는 계산 방식은?", options:["단리","복리","할인율","수수료"], answer:1, explanation:"복리는 시간이 길어질수록 수익이 기하급수적으로 커지는 효과가 있습니다." },
+        { type:"ox", q:"예금자보호제도는 금융기관이 파산해도 일정 한도까지 예금을 보호해 준다.", answer:true, explanation:"예금보험공사가 법정 한도 내에서 원금과 소정의 이자를 보호합니다." },
+        { type:"mcq", q:"기업의 총자산에서 총부채를 뺀 금액은?", options:["매출액","자기자본","영업이익","현금흐름"], answer:1, explanation:"회계 등식에 따라 자산 = 부채 + 자본입니다." },
+        { type:"ox", q:"유동비율이 높을수록 일반적으로 단기 채무 상환 능력이 양호하다고 본다.", answer:true, explanation:"유동비율 = 유동자산 ÷ 유동부채 × 100입니다." },
+        { type:"mcq", q:"채권 발행자의 신용등급이 낮을수록 보통 채권 금리는 어떻게 되나요?", options:["낮아진다","높아진다","변동 없다","항상 0%다"], answer:1, explanation:"부도 위험이 클수록 투자자에게 더 높은 위험 프리미엄(금리)을 지급해야 합니다." },
+        { type:"ox", q:"영업이익에서 이자비용과 법인세까지 반영한 최종 이익은 매출총이익이다.", answer:false, explanation:"최종 이익은 당기순이익입니다." }
+      ]
+    }
+  ];
+
+  var FLASHCARDS = [
+    { term: "PER (주가수익비율)", def: "주가를 주당순이익(EPS)으로 나눈 값. 이익 대비 주가 수준을 볼 때 사용해요." },
+    { term: "PBR (주가순자산비율)", def: "주가를 주당순자산(BPS)으로 나눈 값. 1배 미만이면 장부가치보다 낮게 거래됨을 뜻해요." },
+    { term: "ROE (자기자본이익률)", def: "자기자본 대비 당기순이익 비율. 내 돈으로 얼마나 효율적으로 이익을 냈는지 보여줘요." },
+    { term: "인플레이션", def: "전반적인 물가가 지속적으로 오르고 화폐가치가 하락하는 현상이에요." },
+    { term: "스태그플레이션", def: "경기 침체와 물가 상승이 동시에 나타나는 까다로운 경제 상황이에요." },
+    { term: "기준금리", def: "중앙은행이 시중 금리의 기준으로 정하는 정책금리예요." },
+    { term: "양적완화 (QE)", def: "중앙은행이 국채 등을 매입해 시중에 직접 유동성(돈)을 공급하는 정책이에요." },
+    { term: "FOMC", def: "미국 연방공개시장위원회. 미국 기준금리와 통화정책 방향을 결정하는 회의체예요." },
+    { term: "환율 상승 (원화 약세)", def: "1달러를 사는 데 필요한 원화가 늘어 원화 가치가 떨어지는 현상이에요." },
+    { term: "공매도", def: "주식을 빌려서 먼저 판 뒤 하락하면 되사서 갚아 차익을 얻는 투자 기법이에요." },
+    { term: "ETF", def: "특정 지수나 자산을 추종하며 주식처럼 실시간 거래되는 상장지수펀드예요." },
+    { term: "복리", def: "원금과 이전 이자를 합친 금액에 계속 이자가 붙는 방식이에요." }
+  ];
+
+  function getFrogSvg(size) {
+    size = size || 56;
+    var h = Math.round(size * 0.68);
+    return '<svg width="' + size + '" height="' + h + '" viewBox="0 20 190 120" xmlns="http://www.w3.org/2000/svg" aria-label="개구링고">' +
+      '<g filter="url(#crayon-rough)">' +
+        '<path d="M 28 96 C 24 62, 42 42, 66 44 C 82 45, 92 52, 102 48 C 118 40, 148 34, 162 56 C 174 75, 166 112, 134 122 C 98 132, 42 128, 28 96 Z" fill="#8fb373" stroke="#3c5a31" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<path d="M 32 95 C 28 65, 44 45, 67 47 C 83 48, 94 55, 103 50 C 119 42, 146 37, 159 58 C 170 76, 163 109, 132 119 C 98 129, 45 125, 32 95 Z" fill="none" stroke="#4f743e" stroke-width="2.5" stroke-dasharray="14 6"/>' +
+        '<circle cx="70" cy="64" r="4.8" fill="#1e2a1f"/>' +
+        '<circle cx="132" cy="58" r="5.1" fill="#1e2a1f"/>' +
+        '<ellipse cx="101" cy="79" rx="3.4" ry="2.2" fill="#2d4226"/>' +
+        '<path d="M 60 95 Q 100 112 138 89" fill="none" stroke="#1e2a1f" stroke-width="3.6" stroke-linecap="round"/>' +
+      '</g>' +
+    '</svg>';
+  }
+
+  function todayStr() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  var state = {
+    tab: "home",
+    progress: storage.get(KEYS.progress, {
+      xp: 0,
+      streak: 1,
+      lastDate: todayStr(),
+      hearts: 5,
+      totalAnswered: 0,
+      correctCount: 0,
+      wrong: [],
+      doneUnits: {}
+    }),
+    newsPack: storage.get(KEYS.news, DEFAULT_NEWS_PACK),
+    profile: storage.get(KEYS.profile, { name: "나(개구링고)", showAccuracy: false }),
+    friends: storage.get(KEYS.friends, []),
+    syncStatus: "로컬/내장 팩 사용 중",
+    quiz: null,
+    flashIdx: 0,
+    flashFlipped: false
+  };
+
+  function saveProgress() { storage.set(KEYS.progress, state.progress); }
+  function saveNews() { storage.set(KEYS.news, state.newsPack); }
+  function saveProfile() { storage.set(KEYS.profile, state.profile); }
+  function saveFriends() { storage.set(KEYS.friends, state.friends); }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function(c) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function updateHeader() {
+    document.getElementById("header-frog").innerHTML = getFrogSvg(38);
+    document.getElementById("hearts-frog").innerHTML = getFrogSvg(76);
+    document.getElementById("stat-streak").textContent = "🔥 " + state.progress.streak;
+    document.getElementById("stat-xp").textContent = "⭐ " + state.progress.xp;
+    document.getElementById("stat-hearts").textContent = "❤️ " + state.progress.hearts;
+    document.querySelectorAll(".nav-item").forEach(function(el) {
+      el.classList.toggle("active", el.getAttribute("data-tab") === state.tab);
+    });
+  }
+
+  function render() {
+    updateHeader();
+    var app = document.getElementById("app");
+    if (state.quiz) {
+      renderQuiz(app);
+      return;
+    }
+    if (state.tab === "home") renderHome(app);
+    else if (state.tab === "flash") renderFlash(app);
+    else if (state.tab === "wrong") renderWrong(app);
+    else if (state.tab === "rank") renderRank(app);
+  }
+
+  function renderHome(app) {
+    var np = state.newsPack || DEFAULT_NEWS_PACK;
+    var qCount = (np.questions || []).length;
+    var unitsHtml = UNITS.map(function(u) {
+      var done = state.progress.doneUnits[u.id] ? "완료됨" : "도전하기";
+      return '<div class="unit-card" data-action="start-unit" data-unit="' + u.id + '">' +
+        '<div style="font-size:24px;">' + u.icon + '</div>' +
+        '<div class="unit-title">' + escapeHtml(u.title) + '</div>' +
+        '<div class="unit-meta">' + u.questions.length + '문항 · ' + done + '</div>' +
+      '</div>';
+    }).join("");
+
+    app.innerHTML =
+      '<div class="card hero">' +
+        '<div>' + getFrogSvg(82) + '</div>' +
+        '<div class="hero-text">' +
+          '<span class="badge">' + escapeHtml(state.syncStatus) + '</span>' +
+          '<h1>' + escapeHtml(np.title || "오늘의 뉴스 팩") + '</h1>' +
+          '<p>' + escapeHtml(np.date || "") + ' · ' + qCount + '문항 · 오답 해설 & 원문 링크 포함</p>' +
+          '<div class="row" style="margin-top:10px;">' +
+            '<button class="btn btn-primary btn-sm" data-action="start-news">오늘 뉴스 풀기</button>' +
+            '<button class="btn btn-secondary btn-sm" data-action="open-news">뉴스 팩 관리</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<h3 style="margin:14px 4px 10px;font-size:15px;">📚 정규 경제·금융 유닛</h3>' +
+      '<div class="unit-grid">' + unitsHtml + '</div>';
+  }
+
+  function startQuiz(title, questions, sourceId) {
+    if (state.progress.hearts <= 0) {
+      document.getElementById("modal-hearts").classList.add("open");
+      return;
+    }
+    var prepared = questions.map(function(q) {
+      if (q.type === "mcq" && Array.isArray(q.options)) {
+        var correctVal = q.options[q.answer];
+        var sOpts = shuffle(q.options);
+        return Object.assign({}, q, { options: sOpts, answer: sOpts.indexOf(correctVal) });
+      }
+      return Object.assign({}, q);
+    });
+    state.quiz = {
+      title: title,
+      sourceId: sourceId,
+      questions: prepared,
+      idx: 0,
+      answered: false,
+      chosen: null,
+      isCorrect: false,
+      score: 0
+    };
+    render();
+  }
+
+  function renderQuiz(app) {
+    var qz = state.quiz;
+    if (qz.idx >= qz.questions.length) {
+      var pct = Math.round((qz.score / Math.max(1, qz.questions.length)) * 100);
+      if (qz.sourceId) state.progress.doneUnits[qz.sourceId] = true;
+      saveProgress();
+      app.innerHTML =
+        '<div class="card" style="text-align:center;padding:28px 18px;">' +
+          getFrogSvg(88) +
+          '<h2>학습 완료! 🎉</h2>' +
+          '<p style="font-size:15px;color:var(--muted);">' + escapeHtml(qz.title) + ' — ' + qz.score + ' / ' + qz.questions.length + ' 정답 (' + pct + '%)</p>' +
+          '<button class="btn btn-primary" data-action="exit-quiz">홈으로 돌아가기</button>' +
+        '</div>';
+      return;
+    }
+
+    var q = qz.questions[qz.idx];
+    var pctBar = Math.round((qz.idx / qz.questions.length) * 100);
+    var bodyHtml = "";
+    if (q.type === "mcq") {
+      bodyHtml = q.options.map(function(opt, i) {
+        var cls = "option";
+        if (qz.answered) {
+          if (i === q.answer) cls += " correct";
+          else if (i === qz.chosen) cls += " wrong";
+        }
+        return '<button class="' + cls + '" data-action="answer-mcq" data-idx="' + i + '" ' + (qz.answered ? "disabled" : "") + '>' + escapeHtml(opt) + '</button>';
+      }).join("");
+    } else {
+      var oCls = "ox-btn", xCls = "ox-btn";
+      if (qz.answered) {
+        if (q.answer === true) oCls += " correct";
+        else if (qz.chosen === true) oCls += " wrong";
+        if (q.answer === false) xCls += " correct";
+        else if (qz.chosen === false) xCls += " wrong";
+      }
+      bodyHtml = '<div class="ox-grid">' +
+        '<button class="' + oCls + '" data-action="answer-ox" data-val="true" ' + (qz.answered ? "disabled" : "") + '>O</button>' +
+        '<button class="' + xCls + '" data-action="answer-ox" data-val="false" ' + (qz.answered ? "disabled" : "") + '>X</button>' +
+      '</div>';
+    }
+
+    var fbHtml = "";
+    if (qz.answered) {
+      var newsHtml = "";
+      if (q.news && q.news.title) {
+        var link = (q.news.url && /^https?:\/\//.test(q.news.url))
+          ? ' · <a href="' + escapeHtml(q.news.url) + '" target="_blank" rel="noopener">원문 보기 ↗</a>'
+          : "";
+        newsHtml = '<div class="news-box"><strong>' + escapeHtml(q.news.source || "뉴스") + '</strong> (' + escapeHtml(q.news.date || "") + ')' + link +
+          '<div style="margin-top:4px;font-weight:700;">' + escapeHtml(q.news.title) + '</div>' +
+          '<div style="color:var(--muted);margin-top:2px;">' + escapeHtml(q.news.summary || "") + '</div></div>';
+      }
+      fbHtml = '<div class="feedback ' + (qz.isCorrect ? "ok" : "no") + '">' +
+        '<strong>' + (qz.isCorrect ? "정답이에요! +10 XP" : "아쉬워요! 오답노트에 저장됐어요.") + '</strong>' +
+        '<div style="margin-top:4px;">' + escapeHtml(q.explanation || "") + '</div>' +
+        newsHtml +
+        '<button class="btn btn-primary btn-block" style="margin-top:12px;" data-action="next-question">다음 문제</button>' +
+      '</div>';
+    }
+
+    app.innerHTML =
+      '<div class="card">' +
+        '<div class="row between">' +
+          '<span class="badge">' + escapeHtml(q.unit || qz.title) + '</span>' +
+          '<button class="btn btn-secondary btn-sm" data-action="exit-quiz">나가기</button>' +
+        '</div>' +
+        '<div class="progress-wrap"><div class="progress-bar" style="width:' + pctBar + '%"></div></div>' +
+        '<div style="font-size:12px;color:var(--muted);">문제 ' + (qz.idx + 1) + ' / ' + qz.questions.length + '</div>' +
+        '<div class="quiz-q">' + escapeHtml(q.q) + '</div>' +
+        bodyHtml + fbHtml +
+      '</div>';
+  }
+
+  function handleAnswer(chosenVal) {
+    var qz = state.quiz;
+    if (!qz || qz.answered) return;
+    var q = qz.questions[qz.idx];
+    var isOk = (chosenVal === q.answer);
+    qz.answered = true;
+    qz.chosen = chosenVal;
+    qz.isCorrect = isOk;
+    state.progress.totalAnswered += 1;
+    if (isOk) {
+      qz.score += 1;
+      state.progress.correctCount += 1;
+      state.progress.xp += 10;
+    } else {
+      state.progress.hearts = Math.max(0, state.progress.hearts - 1);
+      state.progress.wrong.unshift(q);
+      if (state.progress.wrong.length > 30) state.progress.wrong.length = 30;
+    }
+    saveProgress();
+    render();
+  }
+
+  function renderFlash(app) {
+    var c = FLASHCARDS[state.flashIdx % FLASHCARDS.length];
+    app.innerHTML =
+      '<div class="card" style="text-align:center;">' +
+        '<span class="badge">경제 용어 카드 ' + (state.flashIdx + 1) + ' / ' + FLASHCARDS.length + '</span>' +
+        '<div class="flashcard" data-action="flip-card" style="margin:12px 0;">' +
+          (state.flashFlipped
+            ? '<div class="def">' + escapeHtml(c.def) + '</div>'
+            : '<div class="term">' + escapeHtml(c.term) + '</div>') +
+        '</div>' +
+        '<p style="font-size:12px;color:var(--muted);margin:0 0 12px;">카드를 탭하면 뒤집어져요</p>' +
+        '<div class="row" style="justify-content:center;">' +
+          '<button class="btn btn-secondary" data-action="prev-card">이전</button>' +
+          '<button class="btn btn-primary" data-action="next-card">다음 카드</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderWrong(app) {
+    var list = state.progress.wrong || [];
+    if (!list.length) {
+      app.innerHTML = '<div class="card" style="text-align:center;padding:30px;">' + getFrogSvg(70) + '<h3>오답노트가 비어 있어요!</h3><p style="font-size:13px;color:var(--muted);">틀린 문제가 여기에 자동으로 모입니다.</p></div>';
+      return;
+    }
+    var items = list.map(function(q, i) {
+      return '<div class="card"><strong>' + escapeHtml(q.q) + '</strong><div style="font-size:13px;color:var(--muted);margin-top:6px;">해설: ' + escapeHtml(q.explanation || "") + '</div></div>';
+    }).join("");
+    app.innerHTML = '<div class="row between" style="margin-bottom:10px;"><h3 style="margin:0;">📝 오답노트 (' + list.length + ')</h3><button class="btn btn-primary btn-sm" data-action="retry-wrong">오답 다시 풀기</button></div>' + items;
+  }
+
+  function makeFriendCode() {
+    var acc = state.progress.totalAnswered > 0 ? Math.round((state.progress.correctCount / state.progress.totalAnswered) * 100) : 0;
+    var payload = {
+      name: state.profile.name || "친구",
+      streak: state.progress.streak,
+      xp: state.progress.xp,
+      accuracy: state.profile.showAccuracy ? acc : null
+    };
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    return "GGR1:" + b64;
+  }
+
+  function renderRank(app) {
+    var myAcc = state.progress.totalAnswered > 0 ? Math.round((state.progress.correctCount / state.progress.totalAnswered) * 100) : 0;
+    var all = [{
+      name: state.profile.name + " (나)",
+      streak: state.progress.streak,
+      xp: state.progress.xp,
+      accuracy: state.profile.showAccuracy ? myAcc : null
+    }].concat(state.friends);
+    all.sort(function(a, b) { return (b.streak - a.streak) || (b.xp - a.xp); });
+
+    var rows = all.map(function(p, i) {
+      var accLabel = (p.accuracy === null || p.accuracy === undefined) ? "정답률 비공개" : ("정답률 " + p.accuracy + "%");
+      return '<div class="rank-row"><div><strong>' + (i + 1) + '위</strong> ' + escapeHtml(p.name) + '</div><div style="font-size:12.5px;color:var(--muted);">🔥 ' + p.streak + '일 · ⭐ ' + p.xp + ' · ' + accLabel + '</div></div>';
+    }).join("");
+
+    app.innerHTML =
+      '<div class="card">' +
+        '<h3 style="margin:0 0 8px;">내 랭킹 설정</h3>' +
+        '<div class="row" style="margin-bottom:8px;">' +
+          '<input type="text" id="profile-name-input" value="' + escapeHtml(state.profile.name) + '" placeholder="닉네임" style="flex:1;">' +
+          '<button class="btn btn-secondary btn-sm" data-action="save-name">저장</button>' +
+        '</div>' +
+        '<div class="switch-row">' +
+          '<div><strong>정답률 랭킹 공개</strong><div style="font-size:12px;color:var(--muted);">내 실제 정답률(나만 보기): ' + myAcc + '%</div></div>' +
+          '<button class="btn btn-sm ' + (state.profile.showAccuracy ? "btn-primary" : "btn-secondary") + '" data-action="toggle-acc">' + (state.profile.showAccuracy ? "공개 중" : "비공개") + '</button>' +
+        '</div>' +
+        '<div class="row" style="margin-top:10px;">' +
+          '<button class="btn btn-primary btn-sm" data-action="copy-code">내 기록 코드 복사</button>' +
+        '</div>' +
+        '<div style="margin-top:10px;display:flex;gap:6px;">' +
+          '<input type="text" id="friend-code-input" placeholder="친구의 GGR1:... 코드 붙여넣기" style="flex:1;">' +
+          '<button class="btn btn-secondary btn-sm" data-action="add-friend">추가</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><h3 style="margin:0 0 6px;">🏆 연속 참여(스트릭) 랭킹</h3>' + rows + '</div>';
+  }
+
+  function syncTodayJson(showAlert) {
+    if (window.location.protocol === "file:") {
+      state.syncStatus = "로컬 모드 · 내장 팩 사용";
+      render();
+      return;
+    }
+    fetch("./today_quiz.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function(r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(data) {
+        if (!data || !Array.isArray(data.questions) || !data.questions.length) throw new Error("유효하지 않은 JSON");
+        state.newsPack = data;
+        saveNews();
+        state.syncStatus = "최신 동기화 완료 (" + (data.date || "오늘") + ")";
+        render();
+        if (showAlert) alert("최신 today_quiz.json을 불러왔어요!");
+      })
+      .catch(function() {
+        state.syncStatus = "내장 팩 사용 중";
+        render();
+        if (showAlert) alert("today_quiz.json을 찾지 못해 현재 팩을 유지합니다.");
+      });
+  }
+
+  function validateAndApply(raw) {
+    var cleaned = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+    var obj = JSON.parse(cleaned);
+    if (!obj || !Array.isArray(obj.questions) || obj.questions.length === 0) {
+      throw new Error("questions 배열이 비어 있거나 없습니다.");
+    }
+    state.newsPack = obj;
+    saveNews();
+    state.syncStatus = "수동 적용됨 (" + (obj.date || "날짜 없음") + ")";
+    document.getElementById("modal-news").classList.remove("open");
+    render();
+  }
+
+  document.addEventListener("click", function(e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var act = el.getAttribute("data-action");
+    if (act === "go-tab") {
+      state.quiz = null;
+      state.tab = el.getAttribute("data-tab");
+      render();
+    } else if (act === "start-news") {
+      startQuiz(state.newsPack.title || "오늘의 뉴스 팩", state.newsPack.questions || [], "news");
+    } else if (act === "start-unit") {
+      var uid = el.getAttribute("data-unit");
+      var u = UNITS.find(function(x) { return x.id === uid; });
+      if (u) startQuiz(u.title, u.questions, u.id);
+    } else if (act === "answer-mcq") {
+      handleAnswer(parseInt(el.getAttribute("data-idx"), 10));
+    } else if (act === "answer-ox") {
+      handleAnswer(el.getAttribute("data-val") === "true");
+    } else if (act === "next-question") {
+      state.quiz.idx += 1;
+      state.quiz.answered = false;
+      state.quiz.chosen = null;
+      render();
+    } else if (act === "exit-quiz") {
+      state.quiz = null;
+      render();
+    } else if (act === "flip-card") {
+      state.flashFlipped = !state.flashFlipped;
+      render();
+    } else if (act === "next-card") {
+      state.flashIdx = (state.flashIdx + 1) % FLASHCARDS.length;
+      state.flashFlipped = false;
+      render();
+    } else if (act === "prev-card") {
+      state.flashIdx = (state.flashIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+      state.flashFlipped = false;
+      render();
+    } else if (act === "retry-wrong") {
+      startQuiz("오답 복습", state.progress.wrong.slice(), null);
+    } else if (act === "open-news") {
+      document.getElementById("sync-status-text").textContent = "현재 상태: " + state.syncStatus;
+      document.getElementById("news-error").textContent = "";
+      document.getElementById("modal-news").classList.add("open");
+    } else if (act === "open-hearts") {
+      document.getElementById("modal-hearts").classList.add("open");
+    } else if (act === "close-modals") {
+      document.querySelectorAll(".modal-backdrop").forEach(function(m) { m.classList.remove("open"); });
+    } else if (act === "refill-hearts") {
+      state.progress.hearts = 5;
+      saveProgress();
+      document.getElementById("modal-hearts").classList.remove("open");
+      render();
+    } else if (act === "sync-now") {
+      syncTodayJson(true);
+    } else if (act === "fill-sample") {
+      document.getElementById("news-json-input").value = JSON.stringify(DEFAULT_NEWS_PACK, null, 2);
+    } else if (act === "restore-default") {
+      state.newsPack = DEFAULT_NEWS_PACK;
+      saveNews();
+      state.syncStatus = "기본 팩 복원됨 (" + DEFAULT_NEWS_PACK.date + ")";
+      document.getElementById("modal-news").classList.remove("open");
+      render();
+    } else if (act === "apply-news-json") {
+      try {
+        validateAndApply(document.getElementById("news-json-input").value);
+      } catch (err) {
+        document.getElementById("news-error").textContent = "오류: " + err.message;
+      }
+    } else if (act === "download-json") {
+      var blob = new Blob([JSON.stringify(state.newsPack, null, 2)], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "today_quiz.json";
+      a.click();
+    } else if (act === "save-name") {
+      var inp = document.getElementById("profile-name-input");
+      if (inp && inp.value.trim()) {
+        state.profile.name = inp.value.trim();
+        saveProfile();
+        render();
+      }
+    } else if (act === "toggle-acc") {
+      state.profile.showAccuracy = !state.profile.showAccuracy;
+      saveProfile();
+      render();
+    } else if (act === "copy-code") {
+      var code = makeFriendCode();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function() { alert("복사되었습니다!\n" + code); }, function() { prompt("아래 코드를 복사하세요", code); });
+      } else {
+        prompt("아래 코드를 복사하세요", code);
+      }
+    } else if (act === "add-friend") {
+      var fi = document.getElementById("friend-code-input");
+      var raw = (fi ? fi.value : "").trim();
+      if (!raw.startsWith("GGR1:")) { alert("올바른 GGR1:... 코드를 입력하세요."); return; }
+      try {
+        var obj = JSON.parse(decodeURIComponent(escape(atob(raw.slice(5)))));
+        state.friends.push({
+          name: String(obj.name || "친구"),
+          streak: Number(obj.streak) || 0,
+          xp: Number(obj.xp) || 0,
+          accuracy: obj.accuracy
+        });
+        saveFriends();
+        fi.value = "";
+        render();
+      } catch (err) {
+        alert("코드를 해석하지 못했습니다.");
+      }
+    }
+  });
+
+  render();
+  syncTodayJson(false);
+})();
+</script>
+</body>
+</html>
